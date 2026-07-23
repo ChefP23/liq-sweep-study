@@ -1,28 +1,10 @@
 """Grid runner tests on a tiny synthetic panel — enumeration + determinism."""
-from datetime import datetime, timedelta, timezone
-
 import numpy as np
 import pytest
 
 import run_grid as rg
 import study_config as cfg
-
-
-def write_rw_csv(path, n=6000, seed=0, t0="2022-01-01T01:00:00Z"):
-    """Random-walk hourly OHLCV, close-stamped ISO (sce_rebuild format)."""
-    rng = np.random.default_rng(seed)
-    start = datetime.strptime(t0, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-    c = 100 * np.exp(np.cumsum(rng.normal(0, 0.01, n)))
-    o = np.roll(c, 1)
-    o[0] = c[0]
-    spread = np.abs(rng.normal(0, 0.005, n)) * c
-    h = np.maximum(o, c) + spread
-    l = np.minimum(o, c) - spread
-    lines = ["ts,open,high,low,close,volume"]
-    for i in range(n):
-        ts = (start + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        lines.append(f"{ts},{o[i]:.6f},{h[i]:.6f},{l[i]:.6f},{c[i]:.6f},1.0")
-    path.write_text("\n".join(lines) + "\n")
+from synthetic import write_rw_csv
 
 
 @pytest.mark.slow
