@@ -1,8 +1,8 @@
 {
-  "pass": false,
+  "pass": true,
   "size_pass": true,
-  "power_pass": false,
+  "power_pass": true,
   "planted_cell": "DAYLEVEL|TOUCH_FADE|1h|rr2|short",
   "verdict_A": "NULL",
-  "verdict_B": "NULL"
+  "verdict_B": "WEAK"
 }

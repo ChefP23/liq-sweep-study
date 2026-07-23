@@ -1,0 +1,24 @@
+[self-test] building synthetic RW panel...
+[self-test A] size (RW -> must be NULL)
+  testable cells: 44/144 (m=144)
+  BH-FDR survivors (q=0.1, m=144): 0
+  reality-check pass among top-10: 0
+  DSR (best=SWING|MSS|1h|rr2|short): 0.0000
+  >>> VERDICT: NULL
+[self-test B] power (planted +0.3R mean -> must be detected)
+  testable cells: 44/144 (m=144)
+  BH-FDR survivors (q=0.1, m=144): 1
+  reality-check pass among top-10: 1
+  DSR (best=DAYLEVEL|TOUCH_FADE|1h|rr2|short): 0.0000
+  purged OOS: p=0.0005 n=5575
+  >>> VERDICT: WEAK
+[self-test] PASS (size=True, power=True)
+
+[real] loading artifacts...
+  testable cells: 130/144 (m=144)
+  BH-FDR survivors (q=0.1, m=144): 0
+  reality-check pass among top-10: 0
+  DSR (best=RANGE|MSS|1d|rr3|long): 0.0001
+  >>> VERDICT: NULL
+
+wrote artifacts/gauntlet.json (324.5s)
