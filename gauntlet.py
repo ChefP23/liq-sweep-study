@@ -163,11 +163,13 @@ def self_test(n_boot: int = cfg.N_BOOT, log=print) -> dict:
     res_a = evaluate(trades, cells, n_boot, log=log)
     size_pass = res_a["verdict"] == "NULL" and not res_a["candidates"]
 
-    log("[self-test B] power (planted +0.5R -> must be detected)")
+    log("[self-test B] power (planted +0.3R mean -> must be detected)")
     biggest = cells.loc[cells["n_trades"].idxmax(), "cell_id"]
     planted = trades.copy()
     mask = planted["cell_id"] == biggest
-    planted.loc[mask, "net_r"] = planted.loc[mask, "net_r"] + 0.5
+    # shift so the planted cell's NET mean is +0.3R regardless of its base
+    # mean (RW cells are cost-dragged negative; a fixed offset may not clear 0)
+    planted.loc[mask, "net_r"] += 0.3 - planted.loc[mask, "net_r"].mean()
     res_b = evaluate(planted, rg.build_cells(planted), n_boot, log=log)
     power_pass = biggest in res_b["candidates"]
 
