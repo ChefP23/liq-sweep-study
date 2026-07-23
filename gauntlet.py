@@ -39,29 +39,35 @@ def cell_sequences(trades: pd.DataFrame) -> dict[str, np.ndarray]:
 
 
 def compute_pvals(cells: pd.DataFrame, seqs: dict[str, np.ndarray],
-                  n_boot: int, log=print) -> pd.DataFrame:
+                  n_boot: int, log=print,
+                  min_trades: int = cfg.MIN_TRADES,
+                  m_total: int = cfg.M_TOTAL) -> pd.DataFrame:
     out = cells.copy()
     out["pval"] = np.nan
     out["sharpe"] = np.nan
     testable = 0
     for idx, row in out.iterrows():
         seq = seqs.get(row["cell_id"])
-        if seq is None or len(seq) < cfg.MIN_TRADES:
+        if seq is None or len(seq) < min_trades:
             continue
         testable += 1
         sd = seq.std(ddof=1)
         out.at[idx, "sharpe"] = seq.mean() / sd if sd > 0 else 0.0
         out.at[idx, "pval"] = bootstrap_pvalue(
             seq, n_boot, _cell_seed(cfg.MASTER_SEED, row["cell_id"]))
-    log(f"  testable cells: {testable}/{len(out)} (m={cfg.M_TOTAL})")
+    log(f"  testable cells: {testable}/{len(out)} (m={m_total})")
     return out
 
 
 def purged_oos(trades: pd.DataFrame, cells: pd.DataFrame,
-               survivor_ids: list[str], n_boot: int) -> dict:
+               survivor_ids: list[str], n_boot: int,
+               embargo_ms_of: dict[str, int] | None = None) -> dict:
     """k time-folds over the survivors' union span; per-fold selection of the
     best-training-Sharpe survivor; OOS = concatenated fold trades of picks."""
-    tf_of = dict(zip(cells["cell_id"], cells["tf"]))
+    if embargo_ms_of is None:
+        tf_of = dict(zip(cells["cell_id"], cells["tf"]))
+        embargo_ms_of = {cid: cfg.OOS_EMBARGO_BARS * TF_MS[tf_of[cid]]
+                         for cid in survivor_ids}
     sub = trades[trades["cell_id"].isin(survivor_ids)]
     lo, hi = int(sub["entry_ts"].min()), int(sub["entry_ts"].max()) + 1
     edges = np.linspace(lo, hi, cfg.OOS_K + 1)
@@ -70,7 +76,7 @@ def purged_oos(trades: pd.DataFrame, cells: pd.DataFrame,
         a, b = edges[f], edges[f + 1]
         best_cid, best_s = None, -np.inf
         for cid in survivor_ids:
-            emb = cfg.OOS_EMBARGO_BARS * TF_MS[tf_of[cid]]
+            emb = embargo_ms_of[cid]
             g = sub[sub["cell_id"] == cid]
             tr = g[(g["entry_ts"] < a - emb) | (g["entry_ts"] >= b + emb)]["net_r"]
             if len(tr) < 2:
@@ -96,13 +102,16 @@ def purged_oos(trades: pd.DataFrame, cells: pd.DataFrame,
 
 
 def evaluate(trades: pd.DataFrame, cells: pd.DataFrame, n_boot: int,
-             log=print) -> dict:
+             log=print, min_trades: int = cfg.MIN_TRADES,
+             m_total: int = cfg.M_TOTAL,
+             embargo_ms_of: dict[str, int] | None = None) -> dict:
     """Steps 1-5 + verdict on one (trades, cells) panel."""
     seqs = cell_sequences(trades)
-    scored = compute_pvals(cells, seqs, n_boot, log=log)
-    scored["bh_reject"] = bh_fdr(scored["pval"].to_numpy(), cfg.BH_Q, m=cfg.M_TOTAL)
+    scored = compute_pvals(cells, seqs, n_boot, log=log,
+                           min_trades=min_trades, m_total=m_total)
+    scored["bh_reject"] = bh_fdr(scored["pval"].to_numpy(), cfg.BH_Q, m=m_total)
     bh_ids = list(scored[scored["bh_reject"]]["cell_id"])
-    log(f"  BH-FDR survivors (q={cfg.BH_Q}, m={cfg.M_TOTAL}): {len(bh_ids)}")
+    log(f"  BH-FDR survivors (q={cfg.BH_Q}, m={m_total}): {len(bh_ids)}")
 
     ranked = scored[scored["bh_reject"]].sort_values("sharpe", ascending=False)
     top_ids = list(ranked["cell_id"].head(cfg.RC_TOP_K))
@@ -121,7 +130,7 @@ def evaluate(trades: pd.DataFrame, cells: pd.DataFrame, n_boot: int,
         dsr, sr0 = deflated_sharpe(
             best_sr=float(best["sharpe"]),
             sr_var=float(testable["sharpe"].var(ddof=1)),
-            n_trials=cfg.M_TOTAL, T=len(seq),
+            n_trials=m_total, T=len(seq),
             skew=float(sps.skew(seq)),
             kurt=float(sps.kurtosis(seq, fisher=False)))
     log(f"  DSR (best={best_cell}): {dsr:.4f}")
@@ -129,14 +138,16 @@ def evaluate(trades: pd.DataFrame, cells: pd.DataFrame, n_boot: int,
     oos = {"oos_p": float("nan"), "oos_n": 0, "oos_sharpe": float("nan"),
            "picks": []}
     if bh_ids:
-        oos = purged_oos(trades, cells, bh_ids, n_boot)
+        oos = purged_oos(trades, cells, bh_ids, n_boot,
+                         embargo_ms_of=embargo_ms_of)
         log(f"  purged OOS: p={oos['oos_p']:.4f} n={oos['oos_n']}")
 
     survives = bool(candidates) and oos["oos_p"] < 0.05
     verdict = ("SIGNAL" if survives and dsr > 0.95
                else "WEAK" if survives else "NULL")
     log(f"  >>> VERDICT: {verdict}")
-    slim = scored.drop(columns=["pool", "entry", "tf", "rr", "direction"])
+    slim = scored.drop(columns=["pool", "entry", "tf", "rr", "direction"],
+                       errors="ignore")
     return {"verdict": verdict, "bh_survivors": bh_ids,
             "candidates": candidates, "dsr": float(dsr), "sr0": float(sr0),
             "best_cell": best_cell, **oos,
