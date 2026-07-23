@@ -6,11 +6,7 @@ from pathlib import Path
 
 import data_loader as dl
 
-SCE = Path(r"C:\Users\Marcus\sce_rebuild\sce_rebuild\ohlcv")
-ART = Path(__file__).parent / "artifacts"
-
-# Per-TF minimums per DEVIATIONS.md D1 (amended pre-backtest).
-MIN_BARS = {"1h": 5000, "4h": 1500, "1d": 365}
+from study_config import ART, MIN_BARS, SCE
 
 
 def fmt_ms(ms: int) -> str:
