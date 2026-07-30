@@ -161,7 +161,8 @@ def self_test(n_boot: int = cfg.N_BOOT, log=print) -> dict:
     # and the smallest achievable p is 1/(n_boot+1) — with n_boot < 1440 the
     # power test could never reject, making the self-test vacuous.
     """Size: full pipeline on an RW panel must yield NULL (0 candidates).
-    Power: a planted +0.5R shift on the largest cell must be detected."""
+    Power: a planted shift on the largest cell (calibrated so that cell's NET mean
+    lands at +0.3R) must be detected."""
     import run_grid as rg
     log("[self-test] building synthetic RW panel...")
     with tempfile.TemporaryDirectory() as td:

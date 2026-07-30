@@ -28,3 +28,11 @@ grid itself is unchanged — no cells added or removed. Caught by a
 study_config assertion while building the runner, before any real-panel
 backtest existed. (Using m = 288 would have been *more* conservative but
 would misstate the design; the honest m is the enumerated 144.)
+
+---
+
+**Registered output not produced (recorded 2026-07-30).** `PREREGISTRATION.md` lists a
+null-progress `.jsonl` among the study Outputs. No code in this repo writes one — only a
+`.gitignore` rule for `artifacts/*.jsonl` survives. Nothing depends on it and no result
+changes; recording it here rather than editing `PREREGISTRATION.md`, which is
+hash-verified and must stay byte-identical to its registered form.

@@ -5,7 +5,7 @@
 **Deploy nothing.** No pre-registered variant of the liquidity-sweep family survives the gauntlet net of costs.
 
 ## Design (pre-registered; see PREREGISTRATION.md + DEVIATIONS.md)
-- 2,233,566 trades over 144 cells (all populated: 144), 60-coin Kraken OHLCVT panel, TFs 1h/4h/1d
+- 2,233,566 trades over 144 cells (all populated: 144), 60-pair Kraken OHLCVT source panel (55 coins loaded at 1h and 4h, 45 at 1d after minimum-bar exclusions), TFs 1h/4h/1d
 - Costs: 31/41 bps one-way majors/alts; net R only counts
 - run_hash `f9e6ccd575d85133…`, master seed 20260722, determinism: see artifacts/determinism.txt
 

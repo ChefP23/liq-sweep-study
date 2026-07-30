@@ -17,7 +17,10 @@ No preregistered variant survives the gauntlet net of costs.
 | Determinism (re-run → byte-identical) | PASS |
 
 **Scale:** 2,233,566 simulated trades across 144 parameter cells (all 144 populated),
-60-coin Kraken OHLCVT panel, timeframes 1h/4h/1d, costs 31/41 bps one-way majors/alts.
+60-pair Kraken OHLCVT source panel — **55 coins actually loaded at 1h and 4h, 45 at 1d**
+after the pre-registered minimum-bar exclusions, so no cell spans more than 55 coins
+(see `artifacts/data_integrity.md`) — timeframes 1h/4h/1d, costs 31/41 bps one-way
+majors/alts.
 
 ## Why this repo exists
 
@@ -42,7 +45,7 @@ searched until something looks good. This study was built so that could not happ
 6. **Determinism is enforced.** Same config + same panel → byte-identical output, verified
    in `artifacts/determinism.txt`.
 
-Six cells show positive net expectancy in isolation — the best at +0.61R. All six die to
+Six cells are positive in isolation at uncorrected p<0.05 — the best at +0.61R. All six die to
 multiple-testing correction. That gap between "looks profitable" and "survives correction"
 is the entire point of the repo.
 
@@ -53,15 +56,19 @@ the headline:
 
 | Entry style | Trades | Weighted net R |
 |---|---|---|
-| MSS (market-structure shift confirmation) | 91,232 | −0.10 |
-| CLOSE_BACK | 938,099 | −0.61 |
-| TOUCH_FADE | 1,203,935 | −1.16 |
+| MSS (market-structure shift confirmation) | 91,308 | −0.10 |
+| CLOSE_BACK | 938,257 | −0.61 |
+| TOUCH_FADE | 1,204,001 | −1.16 |
 
 | Timeframe | Trades | Weighted net R |
 |---|---|---|
-| 1d | 245,671 | −0.27 |
-| 4h | 370,267 | −0.58 |
+| 1d | 245,901 | −0.27 |
+| 4h | 370,337 | −0.58 |
 | 1h | 1,617,328 | −1.05 |
+
+Both tables now include the 14 cells with n<50 that the gauntlet marks untestable (300
+trades total), so each sums to the 2,233,566 headline. Their inclusion does not move any
+weighted net R at this precision.
 
 The pattern is monotone in both: the more confirmation required before entry and the longer
 the timeframe, the smaller the loss — consistent with transaction costs dominating a real
