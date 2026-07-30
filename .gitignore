@@ -5,3 +5,4 @@ __pycache__/
 artifacts/*.csv
 artifacts/*.jsonl
 fable_inspect/
+fable_data/*.csv.gz

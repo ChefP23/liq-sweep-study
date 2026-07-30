@@ -12,13 +12,17 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).parent
-DATA = ROOT / "fable_data"
+# The pulled 15m OHLCV slices are Kraken vendor bars and are NOT redistributed with
+# this repo. Point FABLE_DATA_DIR at a local copy to regenerate ts_map.json; the
+# committed ts_map.json is derived (record index -> timestamp) and needs no bars.
+DATA = Path(os.environ.get("FABLE_DATA_DIR", ROOT / "fable_data"))
 ROUNDTRIP_PCT = 0.0052
 TF_SEC = 15 * 60
 REL_TOL = 1e-6

@@ -98,7 +98,11 @@ The test suite runs without the source panel — it uses synthetic fixtures. Onl
 
 The source panel (60 Kraken USD pairs aggregated from the Kraken OHLCVT 1m archive) is not
 redistributed here for licensing reasons; `PREREGISTRATION.md` documents its construction and
-the loader contract. All committed artifacts are derived statistics, not vendor bars.
+the loader contract. The same applies to the 8-coin 15m slice used by the separate fable
+ablation gauntlet (`fable_map.py` / `fable_run.py`, preregistered in `PREREGISTRATION_FABLE.md`):
+point `FABLE_DATA_DIR` at a local copy of those bars to regenerate `fable_data/ts_map.json`.
+The committed `ts_map.json` is derived (record index -> timestamp), so `fable_run.py` needs no
+bars. All committed artifacts are derived statistics, not vendor bars.
 
 ## Related
 
